@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Futures PnL Calculator • Trade Smarter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .result-value { font-variant-numeric: tabular-nums; }
+    .nav-link { transition: all 0.2s; }
+    .nav-link.active { border-bottom: 3px solid rgb(16 185 129); color: white; }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+
+  <!-- Navigation -->
+  <nav class="bg-gray-900 border-b border-gray-800 sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">📈</span>
+        <div>
+          <h1 class="font-semibold text-2xl tracking-tight">Futures PnL</h1>
+          <p class="text-xs text-emerald-400 -mt-1">Trade with clarity</p>
+        </div>
+      </div>
+      <div class="flex gap-8 text-sm font-medium">
+        <a href="#" onclick="showPage('calculator')" id="nav-calculator"
+           class="nav-link active text-gray-300 hover:text-white">Calculator</a>
+        <a href="#" onclick="showPage('about')" id="nav-about"
+           class="nav-link text-gray-300 hover:text-white">About Us</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CALCULATOR PAGE -->
+  <div id="page-calculator" class="max-w-5xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-8">
+      <h2 class="text-3xl font-semibold">Futures PnL Calculator</h2>
+      <p class="text-gray-400 text-sm">USDT-margined perpetuals • Real-time updates</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8">
+      <!-- INPUTS (same as before) -->
+      <div class="bg-gray-900 rounded-3xl p-8 shadow-xl">
+        <h3 class="text-lg font-medium mb-6 text-gray-300">Trade Details</h3>
+
+        <div class="mb-6">
+          <p class="text-sm text-gray-400 mb-2">Direction</p>
+          <div class="flex gap-2">
+            <button onclick="setDirection('long')" id="btn-long"
+              class="flex-1 py-4 rounded-2xl font-medium transition-all long-btn active">
+              LONG
+            </button>
+            <button onclick="setDirection('short')" id="btn-short"
+              class="flex-1 py-4 rounded-2xl font-medium transition-all short-btn">
+              SHORT
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div>
+            <label class="block text-sm text-gray-400 mb-1">Leverage</label>
+            <div class="flex gap-2">
+              <input type="number" id="leverage" value="10" step="1" min="1" max="125"
+                class="bg-gray-800 text-2xl font-semibold w-24 text-center rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                oninput="calculate()">
+              <div class="flex items-center text-2xl font-medium text-gray-400">x</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm text-gray-400 mb-1">Entry Price</label>
+              <input type="number" id="entry" value="65000" step="0.01"
+                class="bg-gray-800 w-full text-2xl font-semibold rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                oninput="calculate()">
+            </div>
+            <div>
+              <label class="block text-sm text-gray-400 mb-1">Quantity</label>
+              <input type="number" id="quantity" value="0.5" step="0.01" min="0"
+                class="bg-gray-800 w-full text-2xl font-semibold rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                oninput="calculate()">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm text-gray-400 mb-1">Target Price (TP)</label>
+              <input type="number" id="tp" value="68000" step="0.01"
+                class="bg-gray-800 w-full text-2xl font-semibold rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                oninput="calculate()">
+            </div>
+            <div>
+              <label class="block text-sm text-gray-400 mb-1">Stop Loss (SL)</label>
+              <input type="number" id="sl" value="63000" step="0.01"
+                class="bg-gray-800 w-full text-2xl font-semibold rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-red-500"
+                oninput="calculate()">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm text-gray-400 mb-1">Fee rate per side (%)</label>
+            <input type="number" id="fee" value="0.02" step="0.001" min="0"
+              class="bg-gray-800 w-full text-2xl font-semibold rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              oninput="calculate()">
+          </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-gray-700">
+          <p class="text-xs text-gray-400 mb-3">Quick presets</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadPreset(1)" class="text-xs px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-2xl transition">BTC Long 10x</button>
+            <button onclick="loadPreset(2)" class="text-xs px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-2xl transition">BTC Short 20x</button>
+            <button onclick="loadPreset(3)" class="text-xs px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-2xl transition">ETH Long 5x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS (same as before) -->
+      <div class="bg-gray-900 rounded-3xl p-8 shadow-xl flex flex-col">
+        <h3 class="text-lg font-medium mb-6 text-gray-300">Live Results</h3>
+
+        <div id="results" class="flex-1 space-y-8">
+          <div class="flex justify-between items-baseline">
+            <span class="text-gray-400">Notional Value</span>
+            <span id="notional" class="text-4xl font-semibold result-value">$32,500</span>
+          </div>
+          <div class="flex justify-between items-baseline">
+            <span class="text-gray-400">Margin Required</span>
+            <span id="margin" class="text-4xl font-semibold result-value">$3,250</span>
+          </div>
+
+          <div class="h-px bg-gray-700 my-6"></div>
+
+          <div>
+            <div class="flex justify-between items-baseline mb-2">
+              <span class="text-emerald-400">PnL at Target</span>
+              <span id="pnl-tp" class="text-5xl font-semibold result-value text-emerald-400">+$1,500</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span id="pnl-tp-pct" class="text-emerald-400">+46.15%</span>
+              <span id="rr" class="text-gray-400">Risk : Reward = 1 : 3.0</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-baseline mb-2">
+              <span class="text-red-400">PnL at Stop Loss</span>
+              <span id="pnl-sl" class="text-5xl font-semibold result-value text-red-400">-$1,000</span>
+            </div>
+            <span id="pnl-sl-pct" class="text-red-400 text-sm">-30.77%</span>
+          </div>
+
+          <div class="mt-auto pt-8 text-xs text-gray-500 border-t border-gray-700">
+            <p class="mb-1">Formula (USDT perpetuals):</p>
+            <p class="font-mono text-[10px]">
+              Long PnL = Qty × (Exit − Entry) − Fees<br>
+              Short PnL = Qty × (Entry − Exit) − Fees
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT US PAGE -->
+  <div id="page-about" class="max-w-3xl mx-auto px-6 py-12 hidden">
+    <div class="bg-gray-900 rounded-3xl p-10 shadow-xl">
+      <h2 class="text-4xl font-semibold mb-8">About Us</h2>
+
+      <div class="prose prose-invert max-w-none text-gray-300 leading-relaxed">
+        <p class="text-xl text-emerald-300 mb-8">
+          We built this simple yet powerful Futures PnL Calculator because we believe every trader deserves clarity before entering a position.
+        </p>
+
+        <h3 class="text-2xl font-medium text-white mt-10 mb-4">Our Mission</h3>
+        <p>
+          Trading futures (especially crypto perpetuals) can be fast, exciting, and unforgiving. 
+          One wrong calculation of risk or reward can turn a good setup into a painful loss. 
+          Our goal is to remove that uncertainty by giving you instant, accurate PnL numbers — including fees, margin, and risk-reward ratio — right in your browser.
+        </p>
+
+        <h3 class="text-2xl font-medium text-white mt-10 mb-4">Why This Tool Exists</h3>
+        <ul class="list-disc pl-6 space-y-3">
+          <li>Real-time updates as you type — no need to click “Calculate”.</li>
+          <li>Supports both Long and Short positions with proper math.</li>
+          <li>Includes trading fees (most calculators forget the close-side fee).</li>
+          <li>Completely free, offline-capable, and privacy-first (nothing is sent to any server).</li>
+          <li>Built by traders, for traders.</li>
+        </ul>
+
+        <h3 class="text-2xl font-medium text-white mt-10 mb-4">Important Disclaimer</h3>
+        <p class="text-sm bg-gray-800 border border-gray-700 p-5 rounded-2xl">
+          This calculator is for educational and planning purposes only. 
+          It does not constitute financial advice. Past performance or simulated results do not guarantee future profits. 
+          Always verify calculations with your exchange and trade responsibly. Leverage trading carries a high risk of loss.
+        </p>
+
+        <h3 class="text-2xl font-medium text-white mt-10 mb-4">Made with ❤️ for the Trading Community</h3>
+        <p>
+          Whether you're a beginner learning position sizing or an experienced trader testing different leverage levels, 
+          we hope this tool helps you make better, more confident decisions.
+        </p>
+
+        <div class="mt-12 pt-8 border-t border-gray-700 text-center">
+          <p class="text-gray-400">Have feedback, feature requests, or want to see liquidation price, multi-trade mode, or coin-specific presets added?</p>
+          <p class="mt-4">
+            <a href="https://x.com/JayneFC_" target="_blank" 
+               class="inline-flex items-center gap-2 bg-gray-800 hover:bg-gray-700 px-6 py-3 rounded-2xl transition">
+              💬 Reach out on X (@JayneFC_)
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center text-gray-500 text-xs py-8">
+    Futures PnL Calculator — Single HTML file • Works offline • Free forever
+  </footer>
+
+  <script>
+    // Navigation
+    function showPage(page) {
+      document.getElementById('page-calculator').classList.add('hidden');
+      document.getElementById('page-about').classList.add('hidden');
+      
+      document.getElementById('nav-calculator').classList.remove('active');
+      document.getElementById('nav-about').classList.remove('active');
+
+      if (page === 'calculator') {
+        document.getElementById('page-calculator').classList.remove('hidden');
+        document.getElementById('nav-calculator').classList.add('active');
+      } else if (page === 'about') {
+        document.getElementById('page-about').classList.remove('hidden');
+        document.getElementById('nav-about').classList.add('active');
+      }
+    }
+
+    // === CALCULATOR LOGIC (unchanged from previous version) ===
+    function setDirection(dir) {
+      document.getElementById('btn-long').classList.toggle('active', dir === 'long');
+      document.getElementById('btn-short').classList.toggle('active', dir === 'short');
+      window.currentDirection = dir;
+      calculate();
+    }
+
+    function loadPreset(n) {
+      if (n === 1) {
+        document.getElementById('leverage').value = 10;
+        document.getElementById('entry').value = 65000;
+        document.getElementById('quantity').value = 0.5;
+        document.getElementById('tp').value = 68000;
+        document.getElementById('sl').value = 63000;
+        setDirection('long');
+      }
+      if (n === 2) {
+        document.getElementById('leverage').value = 20;
+        document.getElementById('entry').value = 65000;
+        document.getElementById('quantity').value = 0.3;
+        document.getElementById('tp').value = 62000;
+        document.getElementById('sl').value = 67000;
+        setDirection('short');
+      }
+      if (n === 3) {
+        document.getElementById('leverage').value = 5;
+        document.getElementById('entry').value = 3200;
+        document.getElementById('quantity').value = 5;
+        document.getElementById('tp').value = 3400;
+        document.getElementById('sl').value = 3100;
+        setDirection('long');
+      }
+      calculate();
+    }
+
+    window.currentDirection = 'long';
+
+    function calculate() {
+      const leverage = parseFloat(document.getElementById('leverage').value) || 10;
+      const entry = parseFloat(document.getElementById('entry').value) || 0;
+      const qty = parseFloat(document.getElementById('quantity').value) || 0;
+      const tp = parseFloat(document.getElementById('tp').value) || 0;
+      const sl = parseFloat(document.getElementById('sl').value) || 0;
+      const feeRate = parseFloat(document.getElementById('fee').value) || 0.02;
+
+      if (entry === 0 || qty === 0) return;
+
+      const notional = entry * qty;
+      const margin = notional / leverage;
+
+      const feeOpen = notional * (feeRate / 100);
+      const feeCloseTP = (tp * qty) * (feeRate / 100);
+      const totalFeeTP = feeOpen + feeCloseTP;
+
+      const feeCloseSL = (sl * qty) * (feeRate / 100);
+      const totalFeeSL = feeOpen + feeCloseSL;
+
+      let grossPnL_TP, grossPnL_SL;
+      if (window.currentDirection === 'long') {
+        grossPnL_TP = qty * (tp - entry);
+        grossPnL_SL = qty * (sl - entry);
+      } else {
+        grossPnL_TP = qty * (entry - tp);
+        grossPnL_SL = qty * (entry - sl);
+      }
+
+      const netPnL_TP = grossPnL_TP - totalFeeTP;
+      const netPnL_SL = grossPnL_SL - totalFeeSL;
+
+      const pnlPct_TP = margin > 0 ? (netPnL_TP / margin) * 100 : 0;
+      const pnlPct_SL = margin > 0 ? (netPnL_SL / margin) * 100 : 0;
+
+      const risk = Math.abs(netPnL_SL);
+      const reward = netPnL_TP;
+      const rr = risk > 0 ? (reward / risk).toFixed(1) : '—';
+
+      document.getElementById('notional').textContent = '$' + notional.toLocaleString('en-US');
+      document.getElementById('margin').textContent = '$' + margin.toLocaleString('en-US', {minimumFractionDigits: 2});
+
+      document.getElementById('pnl-tp').textContent = (netPnL_TP >= 0 ? '+' : '') + '$' + netPnL_TP.toFixed(2);
+      document.getElementById('pnl-tp').className = `text-5xl font-semibold result-value ${netPnL_TP >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+      document.getElementById('pnl-tp-pct').textContent = (pnlPct_TP >= 0 ? '+' : '') + pnlPct_TP.toFixed(2) + '%';
+
+      document.getElementById('pnl-sl').textContent = (netPnL_SL >= 0 ? '+' : '') + '$' + netPnL_SL.toFixed(2);
+      document.getElementById('pnl-sl').className = `text-5xl font-semibold result-value ${netPnL_SL >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+      document.getElementById('pnl-sl-pct').textContent = (pnlPct_SL >= 0 ? '+' : '') + pnlPct_SL.toFixed(2) + '%';
+      document.getElementById('pnl-sl-pct').className = `text-sm ${netPnL_SL >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      document.getElementById('rr').innerHTML = `Risk : Reward = 1 : <span class="text-white">${rr}</span>`;
+    }
+
+    // Initialize
+    window.onload = () => {
+      document.getElementById('btn-long').classList.add('active', 'bg-emerald-500', 'text-white');
+      document.getElementById('btn-short').classList.add('bg-gray-800', 'text-gray-300');
+      calculate();
+      showPage('calculator');   // start on calculator
+    };
+  </script>
+</body>
+</html>
